@@ -1,0 +1,14 @@
+.room {
+  padding: 20px;
+}
+
+#player {
+  width: 100%;
+  max-width: 600px;
+  height: 350px;
+}
+
+.controls button {
+  margin: 5px;
+  padding: 10px;
+}
