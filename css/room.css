@@ -12,3 +12,138 @@
   margin: 5px;
   padding: 10px;
 }
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #333;
+}
+
+.tab-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+
+.tab-btn.active {
+  color: #1db954;
+  border-bottom-color: #1db954;
+}
+
+.tab-btn:hover {
+  color: #fff;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+.add-song {
+  margin: 20px 0;
+  padding: 15px;
+  background: #111;
+  border-radius: 8px;
+}
+
+.add-song input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #222;
+  border: 1px solid #333;
+  color: #fff;
+  border-radius: 4px;
+}
+
+.add-song button {
+  padding: 10px 20px;
+  background: #1db954;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.add-song button:hover {
+  background: #1ed760;
+}
+
+.spotify-results {
+  margin-top: 15px;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.spotify-result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.result-info {
+  flex: 1;
+}
+
+.result-title {
+  color: #fff;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.result-meta {
+  color: #999;
+  font-size: 0.9em;
+}
+
+.result-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.result-actions button {
+  padding: 6px 12px;
+  background: #333;
+  color: #fff;
+  border: 1px solid #555;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.result-actions button:hover {
+  background: #1db954;
+  border-color: #1db954;
+}
+
+.loading, .no-results, .error {
+  padding: 20px;
+  text-align: center;
+  color: #999;
+}
+
+.error {
+  color: #ff6b6b;
+}
+
+#roomStatus {
+  color: #999;
+  font-size: 0.9em;
+  margin-bottom: 10px;
+}
