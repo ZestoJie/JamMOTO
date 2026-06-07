@@ -27,7 +27,9 @@ function createPlayer(elementId, onStateChange) {
       controls: 1,
       modestbranding: 1,
       rel: 0,
-      iv_load_policy: 3
+      iv_load_policy: 3,
+      autoplay: 0,
+      fs: 1
     },
     events: {
       onReady: () => readyResolve(player),
@@ -70,20 +72,34 @@ export async function loadPlayback(videoId, startSeconds, autoplay) {
   const currentTime = player.getCurrentTime();
 
   if (videoId !== currentVideoId) {
-    console.log(`Loading new video: ${videoId}`);
+    console.log(`Loading new video: ${videoId} at ${startSeconds}s`);
     loadedVideoId = videoId;
     player.loadVideoById({ videoId, startSeconds, suggestedQuality: "large" });
-    if (!autoplay) player.pauseVideo();
+    
+    // Give the player a moment to load the video before controlling playback
+    await new Promise(resolve => setTimeout(resolve, 500));
+    
+    if (autoplay) {
+      player.playVideo();
+    } else {
+      player.pauseVideo();
+    }
     return;
   }
 
+  // Same video is already loaded, just seek if needed
   if (Math.abs(currentTime - startSeconds) > 1.5) {
     console.log(`Seeking to ${startSeconds}s (current: ${currentTime}s)`);
     player.seekTo(startSeconds, true);
+    // Wait for seek to complete
+    await new Promise(resolve => setTimeout(resolve, 300));
   }
 
-  if (autoplay) player.playVideo();
-  else player.pauseVideo();
+  if (autoplay) {
+    player.playVideo();
+  } else {
+    player.pauseVideo();
+  }
 }
 
 export function playVideo() {

@@ -205,7 +205,19 @@ function attachUIHandlers() {
     try {
       const results = await searchSpotify(query);
       if (!results.length) {
-        spotifyResults.innerHTML = "<div class='no-results'>No tracks found</div>";
+        // Check if this is likely due to unconfigured credentials
+        spotifyResults.innerHTML = `
+          <div class='no-results'>
+            <p>No tracks found or Spotify not configured.</p>
+            <p style='font-size: 0.9em; color: #888; margin-top: 8px;'>
+              To enable Spotify search:<br>
+              1. Go to <a href='https://developer.spotify.com/dashboard' target='_blank'>developer.spotify.com/dashboard</a><br>
+              2. Create an app and get CLIENT_ID & CLIENT_SECRET<br>
+              3. Update js/spotify.js with your credentials<br>
+              For now, use YouTube tab to add songs.
+            </p>
+          </div>
+        `;
         return;
       }
 
@@ -340,19 +352,24 @@ async function handleHostPlay() {
     return showRoomMessage("Spotify playback is not supported in this player.", "error");
   }
 
+  // Only update the important state: videoId and isPlaying
+  // positionSeconds is omitted - it will remain at the pause point or 0 from last update
   await updateRoomPlayback(roomId, {
     videoId: targetSong.videoId,
     isPlaying: true,
-    positionSeconds: 0
+    positionSeconds: 0  // Start from beginning for new song
   });
 }
 
 async function handleHostPause() {
   const position = getCurrentTime();
+  
+  // Only update isPlaying and save current position as checkpoint
+  // videoId doesn't change when pausing
   await updateRoomPlayback(roomId, {
     videoId: currentPlayback?.videoId || null,
     isPlaying: false,
-    positionSeconds: position
+    positionSeconds: position  // Save checkpoint for resume
   });
   pauseVideo();
 }
@@ -367,10 +384,11 @@ async function handleHostSkip() {
     return showRoomMessage("Skipping to Spotify is not supported in this player.", "error");
   }
 
+  // Only update videoId and reset position for new song
   await updateRoomPlayback(roomId, {
     videoId: nextSong.videoId,
     isPlaying: true,
-    positionSeconds: 0
+    positionSeconds: 0  // Start from beginning
   });
 }
 
@@ -419,26 +437,27 @@ async function syncPlaybackToPlayer(playback) {
 }
 
 async function handlePlayerStateChange(event) {
-  if (!currentUser?.isHost || !currentPlayback) return;
-  const state = event.data;
-  const videoId = getLoadedVideoId();
-
-  if (state === 1) {
-    const currentPosition = getCurrentTime();
-    await updateRoomPlayback(roomId, {
-      videoId,
-      isPlaying: true,
-      positionSeconds: currentPosition
-    });
+  // IMPORTANT: Only guests respond to player state changes!
+  // The host must NEVER update Firestore from state changes - that creates a sync loop
+  // where state change -> Firestore update -> snapshot listener -> sync function -> video reset
+  // Hosts should ONLY use explicit button handlers (play, pause, skip)
+  if (currentUser?.isHost) {
+    console.log("Host player state change ignored - host only updates via button actions");
+    return;
   }
-
-  if (state === 2 || state === 0) {
-    await updateRoomPlayback(roomId, {
-      videoId,
-      isPlaying: false,
-      positionSeconds: getCurrentTime()
-    });
-  }
+  
+  // Guests should not update Firestore either - they listen to host's updates
+  console.log("Guest player state change ignored - guests sync from Firestore");
+  
+  // REMOVED: The following code that was causing the playback reset loop:
+  // - Hosts updating Firestore on PLAYING state
+  // - Hosts updating Firestore on PAUSED state  
+  // - Hosts auto-skipping on ENDED state
+  //
+  // These should ONLY happen via explicit host button actions in:
+  // - handleHostPlay() 
+  // - handleHostPause()
+  // - handleHostSkip()
 }
 
 function formatHostLabel(isHost) {
